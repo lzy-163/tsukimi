@@ -8,9 +8,13 @@ env:
 jobs:
   clippy_check:
     runs-on: ubuntu-latest
+    container: fedora:41
     steps:
+      - name: Install build dependencies
+        run: |
+          dnf install -y git gcc gcc-c++ cargo clippy pkgconf-pkg-config gtk4-devel libadwaita-devel gstreamer1-devel mpv-devel gettext-devel
+          pkg-config --atleast-version=4.16 gtk4
       - uses: actions/checkout@v4
       - name: Run Clippy
         run: |
-            sudo apt install libgtk-4-dev build-essential
-            cargo clippy --all-targets --all-features
+          cargo clippy --all-targets --all-features
