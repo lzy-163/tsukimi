@@ -2,8 +2,7 @@ name: Windows GNU CI
 on:
   workflow_dispatch:
   push:
-    branches:
-      - "main"
+    branches: ['codex/s19-**']
     paths-ignore:
       - "docs/**"
       - "**/.gitignore"
@@ -32,12 +31,12 @@ jobs:
       matrix:
         include:
           # - arch: x86_64-windows-gnu
-          #   os: windows-latest
+          #   os: windows-2022
           #   target: x86_64-pc-windows-gnu
           #   msystem: mingw64
           #   env: x86_64
           - arch: ucrt64-x86_64-windows-gnu
-            os: windows-latest
+            os: windows-2022
             target: x86_64-pc-windows-gnu
             msystem: ucrt64
             env: ucrt-x86_64
@@ -127,6 +126,10 @@ jobs:
         shell: powershell
         run: |
           cp ./installer/* artifact
+          if (!(Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+            $env:Path += ";$Env:ProgramFiles\NSIS;"+[Environment]::GetFolderPath('ProgramFilesX86')+"\NSIS"
+          }
           makensis /V4 artifact/tsukimi_installer.nsi
           rm artifact/tsukimi_installer.nsi
 
